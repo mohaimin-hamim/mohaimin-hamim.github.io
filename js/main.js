@@ -170,7 +170,7 @@
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      "js/vendor/pdf.worker.min.js";
   }
 
   /* Page-flip sound, synthesized (no audio file needed) */
