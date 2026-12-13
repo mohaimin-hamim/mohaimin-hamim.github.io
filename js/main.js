@@ -165,6 +165,7 @@
   var pdfDoc = null, totalPages = 1, currentPage = 1;
   var zoom = 1, soundOn = true, audioCtx = null;
   var pageEls = [], rendered = {}, rendering = {};
+  var warmed = {};
   var lastSoundAt = 0, jumpTarget = null;
 
   if (window.pdfjsLib) {
@@ -215,9 +216,15 @@
     });
   }
 
+  var renderQueue = [], activeRenders = 0;
   function renderPage(num) {
     if (!pdfDoc || rendered[num] || rendering[num]) return;
+    if (activeRenders >= 2) {
+      if (renderQueue.indexOf(num) === -1) renderQueue.push(num);
+      return;
+    }
     rendering[num] = true;
+    activeRenders++;
     pdfDoc.getPage(num).then(function (page) {
       var el = pageEls[num - 1];
       var w = pageWidth();
@@ -235,8 +242,14 @@
           el.style.height = "auto";
           rendered[num] = true;
           rendering[num] = false;
+          activeRenders--;
+          if (renderQueue.length) renderPage(renderQueue.shift());
         });
-    }).catch(function () { rendering[num] = false; });
+    }).catch(function () {
+      rendering[num] = false;
+      activeRenders--;
+      if (renderQueue.length) renderPage(renderQueue.shift());
+    });
   }
 
   function clearFarPages() {
@@ -258,7 +271,7 @@
       entries.forEach(function (entry) {
         if (entry.isIntersecting) renderPage(parseInt(entry.target.dataset.page, 10));
       });
-    }, { root: stage, rootMargin: "140% 0px" });
+    }, { root: stage, rootMargin: "70% 0px" });
     pageEls.forEach(function (el) { observer.observe(el); });
   }
 
@@ -323,11 +336,18 @@
       readerLoading.textContent = "Reader failed to load. Please refresh the page.";
       return;
     }
-    pdfjsLib.getDocument({
+    var loadingTask = warmed[book.id] || pdfjsLib.getDocument({
       url: book.pdf,
-      rangeChunkSize: 262144,
-      disableAutoFetch: true
-    }).promise.then(function (doc) {
+      rangeChunkSize: 131072
+    });
+    warmed[book.id] = loadingTask;
+    loadingTask.onProgress = function (p) {
+      if (p.total) {
+        var pct = Math.min(100, Math.round(p.loaded / p.total * 100));
+        readerLoading.textContent = "Loading book… " + pct + "% · বই লোড হচ্ছে";
+      }
+    };
+    loadingTask.promise.then(function (doc) {
       pdfDoc = doc;
       totalPages = doc.numPages;
       pageTotal.textContent = "/ " + totalPages;
@@ -355,9 +375,25 @@
     document.body.style.overflow = "";
     if (observer) observer.disconnect();
     if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
+    warmed = {};
     container.innerHTML = "";
     pageEls = []; rendered = {};
   }
+
+  function warmUp(book) {
+    if (!book || warmed[book.id] || !window.pdfjsLib) return;
+    try {
+      warmed[book.id] = pdfjsLib.getDocument({ url: book.pdf, rangeChunkSize: 131072 });
+      warmed[book.id].promise.catch(function () { delete warmed[book.id]; });
+    } catch (e) {}
+  }
+  ["pointerdown", "mouseenter"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      var trigger = e.target.closest && e.target.closest("[data-open-book]");
+      if (!trigger) return;
+      warmUp(BOOKS.find(function (b) { return b.id === trigger.getAttribute("data-open-book"); }));
+    }, true);
+  });
 
   document.addEventListener("click", function (e) {
     var trigger = e.target.closest("[data-open-book]");
