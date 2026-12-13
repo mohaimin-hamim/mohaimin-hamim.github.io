@@ -158,18 +158,14 @@
   </div>
   <div class="reader-progress"><div class="reader-progress-fill" id="readerProgress"></div></div>
   <div class="reader-stage" id="readerStage">
-    <button class="page-nav page-prev" id="pagePrev" type="button" aria-label="Previous page">‹</button>
-    <div class="page-wrap" id="pageWrap">
-      <canvas id="pageCanvas"></canvas>
-      <div class="page-loading" id="pageLoading">Loading page…</div>
-    </div>
-    <button class="page-nav page-next" id="pageNext" type="button" aria-label="Next page">›</button>
+    <div class="pages-container" id="pagesContainer"></div>
+    <div class="reader-loading" id="readerLoading">Loading book… প্রথমবার একটু সময় লাগতে পারে</div>
   </div>
   <div class="reader-footer">
     <span>Page</span>
     <input id="pageInput" type="number" min="1" value="1" aria-label="Page number">
     <span id="pageTotal">/ 1</span>
-    <span class="reader-hint">← → keys or swipe to turn pages</span>
+    <span class="reader-hint">Scroll / slide up to read · উপরে স্লাইড করে পড়ুন</span>
   </div>
 </div>
 

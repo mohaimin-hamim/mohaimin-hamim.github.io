@@ -148,121 +148,179 @@
   });
 
   /* ============================================================
-     PDF READER — PDF.js, page flip animation + sound
+     PDF READER — continuous vertical scroll (like a normal PDF),
+     full-width sharp pages, very soft page sound
      ============================================================ */
   var reader = document.getElementById("reader");
   var readerTitle = document.getElementById("readerTitle");
   var stage = document.getElementById("readerStage");
-  var pageWrap = document.getElementById("pageWrap");
-  var canvas = document.getElementById("pageCanvas");
-  var loading = document.getElementById("pageLoading");
+  var container = document.getElementById("pagesContainer");
+  var readerLoading = document.getElementById("readerLoading");
   var pageInput = document.getElementById("pageInput");
   var pageTotal = document.getElementById("pageTotal");
   var progress = document.getElementById("readerProgress");
   var zoomLabel = document.getElementById("zoomLabel");
-  var prevBtn = document.getElementById("pagePrev");
-  var nextBtn = document.getElementById("pageNext");
   var soundBtn = document.getElementById("soundToggle");
 
-  var pdfDoc = null, currentPage = 1, totalPages = 1;
-  var zoom = 1, rendering = false, pendingPage = null;
-  var soundOn = true, audioCtx = null;
+  var pdfDoc = null, totalPages = 1, currentPage = 1;
+  var zoom = 1, soundOn = true, audioCtx = null;
+  var pageEls = [], rendered = {}, rendering = {};
+  var lastSoundAt = 0, jumpTarget = null;
 
   if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "js/vendor/pdf.worker.min.js";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "js/vendor/pdf.worker.min.js";
   }
 
-  /* Page-flip sound, synthesized (no audio file needed) */
+  /* Very soft page-flip sound, synthesized (no audio file needed) */
   function flipSound() {
     if (!soundOn) return;
+    var now = Date.now();
+    if (now - lastSoundAt < 450) return;
+    lastSoundAt = now;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var dur = 0.28, sr = audioCtx.sampleRate;
+      var dur = 0.24, sr = audioCtx.sampleRate;
       var buffer = audioCtx.createBuffer(1, sr * dur, sr);
       var data = buffer.getChannelData(0);
       for (var i = 0; i < data.length; i++) {
         var t = i / data.length;
-        data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) * (1 - t * 0.55);
+        data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) * (1 - t * 0.6);
       }
       var src = audioCtx.createBufferSource();
       src.buffer = buffer;
       var filter = audioCtx.createBiquadFilter();
       filter.type = "bandpass";
       filter.Q.value = 0.9;
-      filter.frequency.setValueAtTime(900, audioCtx.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(2600, audioCtx.currentTime + dur * 0.55);
-      filter.frequency.exponentialRampToValueAtTime(700, audioCtx.currentTime + dur);
+      filter.frequency.setValueAtTime(800, audioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(2100, audioCtx.currentTime + dur * 0.55);
+      filter.frequency.exponentialRampToValueAtTime(650, audioCtx.currentTime + dur);
       var gain = audioCtx.createGain();
-      gain.gain.value = 0.5;
+      gain.gain.value = 0.07; /* very soft, as requested */
       src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
       src.start();
     } catch (e) { /* sound is a bonus; never break reading */ }
   }
 
-  function fitScale(page) {
-    var vp = page.getViewport({ scale: 1 });
-    var availW = Math.min(stage.clientWidth - 150, 920);
-    var availH = stage.clientHeight - 36;
-    if (window.innerWidth < 640) availW = stage.clientWidth - 110;
-    return Math.min(availW / vp.width, availH / vp.height);
+  function pageWidth() {
+    var pad = window.innerWidth < 640 ? 14 : 56;
+    return Math.min(stage.clientWidth - pad, 880) * zoom;
   }
 
-  function renderPage(num, direction) {
-    if (!pdfDoc) return;
-    if (rendering) { pendingPage = { num: num, dir: direction }; return; }
-    rendering = true;
-    loading.classList.add("show");
-    pdfDoc.getPage(num).then(function (page) {
-      var scale = fitScale(page) * zoom;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var vp = page.getViewport({ scale: scale * dpr });
-      canvas.width = vp.width;
-      canvas.height = vp.height;
-      canvas.style.width = (vp.width / dpr) + "px";
-      canvas.style.height = (vp.height / dpr) + "px";
-      return page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
-    }).then(function () {
-      rendering = false;
-      loading.classList.remove("show");
-      currentPage = num;
-      pageInput.value = num;
-      progress.style.width = (num / totalPages * 100) + "%";
-      prevBtn.disabled = num <= 1;
-      nextBtn.disabled = num >= totalPages;
-      if (direction) {
-        pageWrap.classList.remove("flip-next", "flip-prev");
-        void pageWrap.offsetWidth; // restart animation
-        pageWrap.classList.add(direction > 0 ? "flip-next" : "flip-prev");
-        flipSound();
-      }
-      if (pendingPage) {
-        var p = pendingPage; pendingPage = null;
-        renderPage(p.num, p.dir);
-      }
-    }).catch(function () {
-      rendering = false;
-      loading.textContent = "Could not load this page. Check your connection and try again.";
+  function layoutPages() {
+    var w = pageWidth();
+    pageEls.forEach(function (el) {
+      el.style.width = w + "px";
+      if (!rendered[el.dataset.page]) el.style.height = (w * 1.4142) + "px";
     });
   }
 
-  function goTo(num, direction) {
+  function renderPage(num) {
+    if (!pdfDoc || rendered[num] || rendering[num]) return;
+    rendering[num] = true;
+    pdfDoc.getPage(num).then(function (page) {
+      var el = pageEls[num - 1];
+      var w = pageWidth();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var vp1 = page.getViewport({ scale: 1 });
+      var scale = (w * dpr) / vp1.width;
+      var vp = page.getViewport({ scale: scale });
+      var canvas = document.createElement("canvas");
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      return page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise
+        .then(function () {
+          el.innerHTML = "";
+          el.appendChild(canvas);
+          el.style.height = "auto";
+          rendered[num] = true;
+          rendering[num] = false;
+        });
+    }).catch(function () { rendering[num] = false; });
+  }
+
+  function clearFarPages() {
+    Object.keys(rendered).forEach(function (key) {
+      var num = parseInt(key, 10);
+      if (Math.abs(num - currentPage) > 8) {
+        var el = pageEls[num - 1];
+        el.innerHTML = '<span class="page-placeholder">' + num + "</span>";
+        el.style.height = (pageWidth() * 1.4142) + "px";
+        delete rendered[num];
+      }
+    });
+  }
+
+  var observer = null;
+  function observePages() {
+    if (observer) observer.disconnect();
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) renderPage(parseInt(entry.target.dataset.page, 10));
+      });
+    }, { root: stage, rootMargin: "140% 0px" });
+    pageEls.forEach(function (el) { observer.observe(el); });
+  }
+
+  function setCurrentPage(num, fromScroll) {
+    if (num === currentPage) return;
+    currentPage = num;
+    pageInput.value = num;
+    progress.style.width = (num / totalPages * 100) + "%";
+    if (fromScroll) flipSound();
+    clearFarPages();
+  }
+
+  var scrollTick = false;
+  stage.addEventListener("scroll", function () {
+    if (scrollTick || !pdfDoc) return;
+    scrollTick = true;
+    requestAnimationFrame(function () {
+      scrollTick = false;
+      var mid = stage.scrollTop + stage.clientHeight / 2;
+      var best = currentPage, bestDist = Infinity;
+      var approx = Math.round((stage.scrollTop / Math.max(1, stage.scrollHeight)) * totalPages);
+      for (var n = Math.max(1, approx - 4); n <= Math.min(totalPages, approx + 5); n++) {
+        var el = pageEls[n - 1];
+        if (!el) continue;
+        var center = el.offsetTop + el.offsetHeight / 2;
+        var dist = Math.abs(center - mid);
+        if (dist < bestDist) { bestDist = dist; best = n; }
+      }
+      if (jumpTarget !== null && best !== jumpTarget) return; /* still travelling */
+      jumpTarget = null;
+      setCurrentPage(best, true);
+    });
+  }, { passive: true });
+
+  function goToPage(num) {
     num = Math.max(1, Math.min(totalPages, num));
-    if (num === currentPage && direction) return;
-    renderPage(num, direction);
+    var el = pageEls[num - 1];
+    if (!el) return;
+    jumpTarget = num;
+    flipSound();
+    stage.scrollTo({ top: el.offsetTop - 14, behavior: "smooth" });
+    setTimeout(function () {
+      jumpTarget = null;
+      currentPage = num;
+      pageInput.value = num;
+      progress.style.width = (num / totalPages * 100) + "%";
+    }, 650);
   }
 
   function openBook(book) {
     reader.hidden = false;
     document.body.style.overflow = "hidden";
     readerTitle.textContent = book.title.toUpperCase();
-    loading.textContent = "Loading book… প্রথমবার একটু সময় লাগতে পারে";
-    loading.classList.add("show");
+    readerLoading.style.display = "block";
+    readerLoading.textContent = "Loading book… প্রথমবার একটু সময় লাগতে পারে";
+    container.innerHTML = "";
+    pageEls = []; rendered = {}; rendering = {};
     zoom = 1; zoomLabel.textContent = "100%";
-    currentPage = 1;
+    currentPage = 1; pageInput.value = 1;
+    stage.scrollTop = 0;
     if (!window.pdfjsLib) {
-      loading.textContent = "Reader failed to load. Please refresh the page.";
+      readerLoading.textContent = "Reader failed to load. Please refresh the page.";
       return;
     }
     pdfjsLib.getDocument({
@@ -274,16 +332,31 @@
       totalPages = doc.numPages;
       pageTotal.textContent = "/ " + totalPages;
       pageInput.max = totalPages;
-      renderPage(1, 0);
+      progress.style.width = (1 / totalPages * 100) + "%";
+      for (var i = 1; i <= totalPages; i++) {
+        var el = document.createElement("div");
+        el.className = "pdf-page";
+        el.dataset.page = i;
+        el.innerHTML = '<span class="page-placeholder">' + i + "</span>";
+        container.appendChild(el);
+        pageEls.push(el);
+      }
+      layoutPages();
+      readerLoading.style.display = "none";
+      observePages();
+      renderPage(1); renderPage(2);
     }).catch(function () {
-      loading.textContent = "Could not open the book. Please check your connection and try again.";
+      readerLoading.textContent = "Could not open the book. Please check your connection and try again.";
     });
   }
 
   function closeReader() {
     reader.hidden = true;
     document.body.style.overflow = "";
+    if (observer) observer.disconnect();
     if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
+    container.innerHTML = "";
+    pageEls = []; rendered = {};
   }
 
   document.addEventListener("click", function (e) {
@@ -301,26 +374,34 @@
       return;
     }
     if (e.key === "Escape") closeReader();
-    else if (e.key === "ArrowRight") goTo(currentPage + 1, 1);
-    else if (e.key === "ArrowLeft") goTo(currentPage - 1, -1);
+    else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); goToPage(currentPage + 1); }
+    else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); goToPage(currentPage - 1); }
   });
 
   document.getElementById("readerClose").addEventListener("click", closeReader);
-  prevBtn.addEventListener("click", function () { goTo(currentPage - 1, -1); });
-  nextBtn.addEventListener("click", function () { goTo(currentPage + 1, 1); });
   pageInput.addEventListener("change", function () {
     var n = parseInt(pageInput.value, 10);
-    if (!isNaN(n)) goTo(n, n > currentPage ? 1 : -1);
+    if (!isNaN(n)) goToPage(n);
   });
-  document.getElementById("zoomIn").addEventListener("click", function () {
-    zoom = Math.min(2.5, zoom + 0.25);
+
+  function applyZoom() {
     zoomLabel.textContent = Math.round(zoom * 100) + "%";
-    renderPage(currentPage, 0);
+    var ratio = stage.scrollTop / Math.max(1, stage.scrollHeight);
+    Object.keys(rendered).forEach(function (key) {
+      var el = pageEls[parseInt(key, 10) - 1];
+      el.innerHTML = '<span class="page-placeholder">' + key + "</span>";
+    });
+    rendered = {};
+    layoutPages();
+    stage.scrollTop = ratio * stage.scrollHeight;
+    observePages();
+    renderPage(currentPage);
+  }
+  document.getElementById("zoomIn").addEventListener("click", function () {
+    zoom = Math.min(2.5, zoom + 0.25); applyZoom();
   });
   document.getElementById("zoomOut").addEventListener("click", function () {
-    zoom = Math.max(0.5, zoom - 0.25);
-    zoomLabel.textContent = Math.round(zoom * 100) + "%";
-    renderPage(currentPage, 0);
+    zoom = Math.max(0.6, zoom - 0.25); applyZoom();
   });
   soundBtn.addEventListener("click", function () {
     soundOn = !soundOn;
@@ -328,21 +409,10 @@
     if (soundOn) flipSound();
   });
 
-  /* Swipe to turn pages */
-  var touchX = null;
-  stage.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
-  stage.addEventListener("touchend", function (e) {
-    if (touchX === null) return;
-    var dx = e.changedTouches[0].clientX - touchX;
-    if (dx < -55) goTo(currentPage + 1, 1);
-    else if (dx > 55) goTo(currentPage - 1, -1);
-    touchX = null;
-  }, { passive: true });
-
   var resizeTimer;
   window.addEventListener("resize", function () {
     if (reader.hidden || !pdfDoc) return;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { renderPage(currentPage, 0); }, 250);
+    resizeTimer = setTimeout(applyZoom, 300);
   });
 })();
