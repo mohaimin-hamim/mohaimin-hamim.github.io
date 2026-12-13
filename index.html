@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohaimin Hamim — Cyber Security &amp; Networking Books in Bengali</title>
+<meta name="description" content="Free Bengali books on cyber security, ethical hacking and networking by Mohaimin Hamim. Read The Outlaw's Handbook online, page by page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23060606'/%3E%3Ctext x='50' y='68' font-size='52' font-family='monospace' fill='%23ff1e2d' text-anchor='middle'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======= Top bar ======= -->
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark">&gt;_</span>
+    <span class="brand-name">MOHAIMIN&nbsp;HAMIM</span>
+  </a>
+  <nav class="mainnav">
+    <a href="#books">Books</a>
+    <a href="#author">Author</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="translate-wrap">
+    <button id="translateBtn" class="translate-btn" type="button" aria-haspopup="true" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="translateLabel">Translate</span>
+    </button>
+    <div id="translateMenu" class="translate-menu" hidden>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="bn">বাংলা (Bengali)</button>
+      <button type="button" data-lang="hi">हिन्दी (Hindi)</button>
+      <button type="button" data-lang="ur">اردو (Urdu)</button>
+      <button type="button" data-lang="ar">العربية (Arabic)</button>
+      <button type="button" data-lang="es">Español</button>
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="de">Deutsch</button>
+      <button type="button" data-lang="zh-CN">中文 (Chinese)</button>
+      <button type="button" data-lang="ja">日本語 (Japanese)</button>
+    </div>
+    <div id="google_translate_element" class="gt-hidden"></div>
+  </div>
+</header>
+
+<!-- ======= Side slide-bar: author's books ticker ======= -->
+<aside class="side-ticker" aria-label="Author's books">
+  <div class="ticker-label">লেখকের বই</div>
+  <div class="ticker-viewport">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</aside>
+
+<main id="top">
+
+  <!-- ======= Hero ======= -->
+  <section class="hero">
+    <canvas id="rainCanvas" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="hero-kicker">// CYBER SECURITY &amp; NETWORKING — IN BENGALI</p>
+        <h1 class="hero-title">LEARN TO<br><span class="red">HACK.</span> LEARN TO<br><span class="red">DEFEND.</span></h1>
+        <div class="terminal" aria-label="Terminal">
+          <div class="terminal-head">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <span class="terminal-title">hamim@kali: ~/books</span>
+          </div>
+          <div class="terminal-body">
+            <div id="typedLines"></div>
+            <div class="typed-current"><span class="prompt">$</span> <span id="typedText"></span><span class="cursor"></span></div>
+          </div>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-red" type="button" data-open-book="outlaws-handbook">📖 Read the Book — Free</button>
+          <a class="btn btn-ghost" href="#books">Browse All Books</a>
+        </div>
+        <p class="hero-note">সম্পূর্ণ ফ্রি · কোনো রেজিস্ট্রেশন লাগবে না · মোবাইল ও কম্পিউটার দুটোতেই পড়া যাবে</p>
+      </div>
+      <div class="hero-book">
+        <div class="hero-book-frame" data-open-book="outlaws-handbook" role="button" tabindex="0" aria-label="Open The Outlaw's Handbook">
+          <img src="assets/outlaw-cover.jpg" alt="The Outlaw's Handbook — book cover">
+          <div class="hero-book-shine"></div>
+        </div>
+        <p class="hero-book-caption">THE OUTLAW'S HANDBOOK<br><span>Click the cover to start reading</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Content: author sidebar + books ======= -->
+  <div class="content-wrap">
+
+    <aside class="author-card" id="author">
+      <div class="author-photo-ring">
+        <img src="assets/author.jpg" alt="Mohaimin Hamim">
+      </div>
+      <h2 class="author-name">Mohaimin Hamim</h2>
+      <p class="author-role">Author · Cyber Security &amp; Networking</p>
+      <div class="author-tags">
+        <span>B.Sc. CSE — Southeast University</span>
+        <span>PGD in Cyber Security (ongoing)</span>
+        <span>Software Engineering — Zhengzhou University</span>
+      </div>
+      <p class="author-bio">
+        Mohaimin Hamim is a Bangladeshi author writing on cyber security and networking in Bengali.
+        He completed his B.Sc. in Computer Science and Engineering from Southeast University, Dhaka,
+        and is currently pursuing a Post Graduate Diploma (PGD) in Cyber Security. He also studied
+        Software Engineering at Zhengzhou University, China.
+      </p>
+      <p class="author-bio">
+        He does not claim to be an expert — he is still learning every day, and through these
+        handbooks he shares what he learns with fellow learners, in simple and practical Bengali.
+        This is his handbook series, Bangla edition.
+      </p>
+      <a class="author-contact" id="contact" href="mailto:contact.mohaimin@gmail.com">
+        ✉ contact.mohaimin@gmail.com
+      </a>
+    </aside>
+
+    <section class="books-section" id="books">
+      <div class="section-head">
+        <p class="section-kicker">// THE LIBRARY</p>
+        <h2 class="section-title">Author's <span class="red">Books</span></h2>
+        <p class="section-sub">লেখকের লেখা বই — কভারে ক্লিক করলেই বইটা খুলে যাবে, পাতা উল্টে উল্টে পড়তে পারবেন। নতুন বই ধাপে ধাপে এখানে যোগ হবে।</p>
+      </div>
+      <div class="books-grid" id="booksGrid"></div>
+      <div class="coming-soon">
+        <span class="cs-icon">&gt;_</span>
+        <p><strong>More books are coming.</strong> Networking, Linux and advanced security titles are being written — they will appear here step by step, free for everyone.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======= Footer ======= -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand"><span class="brand-mark">&gt;_</span> MOHAIMIN HAMIM</p>
+      <p class="disclaimer">
+        <strong>Disclaimer:</strong> This website and the books published here are created purely for
+        educational purposes — to teach cyber security, ethical hacking and networking concepts so that
+        readers can protect themselves and their systems. The author does not encourage or support any
+        illegal activity. If anyone misuses the knowledge shared here for unlawful purposes, the author
+        bears no responsibility for those actions. Always practise only on systems you own or have
+        explicit permission to test.
+      </p>
+      <p class="footer-contact">Contact: <a href="mailto:contact.mohaimin@gmail.com">contact.mohaimin@gmail.com</a></p>
+      <p class="copyright">© <span id="year"></span> Mohaimin Hamim. All rights reserved. · Patience is the key to success.</p>
+    </div>
+  </footer>
+</main>
+
+<!-- ======= Book reader overlay ======= -->
+<div class="reader" id="reader" hidden>
+  <div class="reader-bar">
+    <button class="reader-btn" id="readerClose" type="button" aria-label="Close reader">✕ Close</button>
+    <div class="reader-title" id="readerTitle">Book</div>
+    <div class="reader-controls">
+      <button class="reader-btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button class="reader-btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+      <button class="reader-btn" id="soundToggle" type="button" aria-label="Toggle page sound">🔊</button>
+    </div>
+  </div>
+  <div class="reader-progress"><div class="reader-progress-fill" id="readerProgress"></div></div>
+  <div class="reader-stage" id="readerStage">
+    <button class="page-nav page-prev" id="pagePrev" type="button" aria-label="Previous page">‹</button>
+    <div class="page-wrap" id="pageWrap">
+      <canvas id="pageCanvas"></canvas>
+      <div class="page-loading" id="pageLoading">Loading page…</div>
+    </div>
+    <button class="page-nav page-next" id="pageNext" type="button" aria-label="Next page">›</button>
+  </div>
+  <div class="reader-footer">
+    <span>Page</span>
+    <input id="pageInput" type="number" min="1" value="1" aria-label="Page number">
+    <span id="pageTotal">/ 1</span>
+    <span class="reader-hint">← → keys or swipe to turn pages</span>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="js/books.js"></script>
+<script src="js/main.js"></script>
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+  }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
