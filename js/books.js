@@ -23,6 +23,18 @@ const BOOKS = [
     category: "Cyber Security",
     badge: "FREE",
     description: "কলি লিনাক্স দিয়ে সাইবার সিকিউরিটি ও ইথিক্যাল হ্যাকিং শেখার সম্পূর্ণ গাইড — একদম শুরু থেকে হাতে-কলমে, সহজ বাংলায়।"
+  },
+  {
+    id: "bible-of-linux",
+    title: "Bible of Linux",
+    subtitle: "1,300 Linux Commands — Complete Guide in Bengali",
+    cover: "assets/bible-of-linux-cover.jpg",
+    pdf: "books/bible-of-linux.pdf",
+    pages: 1095,
+    language: "বাংলা",
+    category: "Linux",
+    badge: "FREE",
+    description: "১,৩০০টি Linux command-এর সম্পূর্ণ গাইড সহজ বাংলায় — প্রতিটা command-এর practical উদাহরণ আর সহজ ব্যাখ্যাসহ, একদম শুরু থেকে।"
   }
 
   /* নতুন বই এখানে যোগ করুন — উপরের ব্লকের পরে কমা দিয়ে, যেমন:
