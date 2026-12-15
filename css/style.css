@@ -268,13 +268,13 @@ a{color:var(--red);text-decoration:none}
 /* ---------- Tools ---------- */
 .tools-block{margin-top:56px}
 .tools-grid{display:flex;flex-wrap:wrap;gap:22px}
-.tool-card{flex:1 1 260px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#101016;max-width:295px}
+.tool-card{display:flex;flex-direction:column;flex:1 1 260px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#101016;max-width:295px}
 .tool-cover{display:block}
-.tool-cover img{width:100%;display:block;aspect-ratio:16/8;object-fit:cover}
-.tool-body{padding:16px 18px 20px}
+.tool-cover img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;object-position:center}
+.tool-body{padding:16px 18px 20px;display:flex;flex-direction:column;flex:1}
 .tool-name{font-family:var(--display);font-size:20px;font-weight:900;letter-spacing:.5px;margin-bottom:8px}
-.tool-desc{color:#c9c9d1;font-size:13.5px;line-height:1.7;max-width:720px}
-.tool-btn{margin-top:14px;padding:10px 22px;font-size:14px}
+.tool-desc{color:#c9c9d1;font-size:13.5px;line-height:1.7;max-width:720px;margin-bottom:14px}
+.tool-btn{margin-top:auto;align-self:flex-start;padding:10px 22px;font-size:14px}
 
 /* ---------- Footer ---------- */
 .footer{border-top:1px solid var(--line);background:var(--bg-2)}
