@@ -265,6 +265,16 @@ a{color:var(--red);text-decoration:none}
 .cs-icon{font-family:var(--mono);color:var(--red);font-size:22px;line-height:1.2}
 .coming-soon p{color:#cfcfd6;font-size:14.5px}
 
+/* ---------- Tools ---------- */
+.tools-block{margin-top:56px}
+.tool-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#101016}
+.tool-cover{display:block}
+.tool-cover img{width:100%;display:block;aspect-ratio:21/9;object-fit:cover}
+.tool-body{padding:22px 24px 26px}
+.tool-name{font-family:var(--display);font-size:26px;font-weight:900;letter-spacing:.5px;margin-bottom:8px}
+.tool-desc{color:#c9c9d1;font-size:15px;line-height:1.7;max-width:720px}
+.tool-btn{margin-top:18px;padding:13px 28px;font-size:15px}
+
 /* ---------- Footer ---------- */
 .footer{border-top:1px solid var(--line);background:var(--bg-2)}
 .footer-inner{max-width:1240px;margin:0 auto;padding:44px clamp(16px,4vw,48px) 54px}
