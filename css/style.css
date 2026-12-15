@@ -267,7 +267,7 @@ a{color:var(--red);text-decoration:none}
 
 /* ---------- Tools ---------- */
 .tools-block{margin-top:56px}
-.tool-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#101016;max-width:460px}
+.tool-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#101016;max-width:295px}
 .tool-cover{display:block}
 .tool-cover img{width:100%;display:block;aspect-ratio:16/8;object-fit:cover}
 .tool-body{padding:16px 18px 20px}
